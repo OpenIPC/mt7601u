@@ -1408,8 +1408,8 @@ int rt_ioctl_giwessid(struct net_device *dev,
 	data->length = pIoctlEssid->SsidLen;
 
 	RT_CMD_STATUS_TRANSLATE(pIoctlEssid->Status);
-	if (copy_to_user(essid, _ssid, min(data->length, (UINT16)(strlen(_ssid)+1))))
-		pIoctlEssid->Status = -EFAULT;
+	/* wext hands the handler its own kernel buffer and copies it out itself */
+	memcpy(essid, _ssid, min(data->length, (UINT16)IW_ESSID_MAX_SIZE));
 	return pIoctlEssid->Status;
 }
 
@@ -2671,7 +2671,11 @@ INT rt28xx_sta_ioctl(
 		case SIOCGIWESSID:  /*Get ESSID */
         {
         	struct iw_point *essid=&wrqin->u.essid;
-        	rt_ioctl_giwessid(net_dev, NULL, essid, essid->pointer);
+			char ssid[IW_ESSID_MAX_SIZE+1] = {};
+
+			Status = rt_ioctl_giwessid(net_dev, NULL, essid, ssid);
+			if (Status == 0 && copy_to_user(essid->pointer, ssid, essid->length))
+				Status = -EFAULT;
             break;
 		}
 		case SIOCSIWESSID:  /*Set ESSID */
