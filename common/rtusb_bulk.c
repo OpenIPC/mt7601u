@@ -1343,8 +1343,13 @@ USBHST_STATUS RTUSBBulkCmdRspEventComplete(URBCompleteStatus Status, purbb_t pUR
 	pAd = pCmdRspEventContext->pAd;
 	pObj = (POS_COOKIE)pAd->OS_Cookie;
 
-	/* should not continue if urb is unlinked */
-	if (pURB->unlinked != USB_ST_NOERROR)
+	/*
+	 * Should not continue if the URB was unlinked. The status says so too:
+	 * a host driver that does not use usb_hcd_check_unlink_urb() leaves
+	 * ->unlinked at 0 (Fullhan's fh_otg on Linux 3.0).
+	 */
+	if (pURB->unlinked != USB_ST_NOERROR || pURB->status == -ENOENT ||
+	    pURB->status == -ECONNRESET || pURB->status == -ESHUTDOWN)
 		return;
 
 	RTMP_NET_TASK_DATA_ASSIGN(&pObj->cmd_rsp_event_task, (unsigned long)pURB);
