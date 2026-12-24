@@ -380,6 +380,11 @@ typedef struct __CMD_RTPRIV_IOCTL_80211_BEACON {
         UINT32 beacon_head_len; /* Before TIM IE */
 		UINT32 beacon_tail_len; /* After TIM IE */
 
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(3,2,0))
+	ULONG ssid_len;
+	const UCHAR *ssid;
+	UCHAR hidden_ssid;
+#endif
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(3,4,0))
 	UCHAR *beacon_ies;
 	UINT32 beacon_ies_len;
@@ -389,9 +394,6 @@ typedef struct __CMD_RTPRIV_IOCTL_80211_BEACON {
 	UINT32 assocresp_ies_len;
 	UCHAR *probe_resp;
 	UINT32 probe_resp_len;
-	ULONG ssid_len;
-	const UCHAR *ssid;
-	UCHAR hidden_ssid;
 	struct cfg80211_crypto_settings crypto;
 	BOOLEAN privacy;
 	UCHAR auth_type;
