@@ -2384,6 +2384,12 @@ static int CFG80211_OpsSetBeacon(
 	bcn.interval = info->interval;
 
 
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(3,2,0))
+	bcn.ssid_len = info->ssid_len;
+	bcn.ssid = info->ssid;
+	bcn.hidden_ssid = info->hidden_ssid;
+#endif
+
     RTMP_DRIVER_80211_BEACON_SET(pAd, &bcn);
 
     if (beacon_head_buf)
@@ -2441,6 +2447,12 @@ static int CFG80211_OpsAddBeacon(
 #endif
 	bcn.interval = info->interval;
 
+
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(3,2,0))
+	bcn.ssid_len = info->ssid_len;
+	bcn.ssid = info->ssid;
+	bcn.hidden_ssid = info->hidden_ssid;
+#endif
 
     RTMP_DRIVER_80211_BEACON_ADD(pAd, &bcn);
 
